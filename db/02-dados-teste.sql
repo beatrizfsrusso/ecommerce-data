@@ -7,11 +7,14 @@ INSERT INTO categoria (nome) VALUES
     ('Proteção');                   -- 5
 
 
+-- Senhas em BCrypt (cost 12), geradas com o mesmo jbcrypt que a API usa.
+--   admin@fusikos.com  -> admin123
+--   os outros tres     -> senha123
 INSERT INTO usuario (nome, email, senha_hash, cpf, administrador) VALUES
-    ('Administrador Fusikos', 'admin@fusikos.com',   'hash_ficticio_admin',   '000.000.000-00', TRUE),   -- 1
-    ('Letícia Almeida',       'leticia@email.com',   'hash_ficticio_leticia', '111.111.111-11', FALSE),  -- 2
-    ('Rafael Costa',          'rafael@email.com',    'hash_ficticio_rafael',  '222.222.222-22', FALSE),  -- 3
-    ('Camila Rocha',          'camila@email.com',    'hash_ficticio_camila',  '333.333.333-33', FALSE);  -- 4
+    ('Administrador Fusikos', 'admin@fusikos.com',   '$2a$12$.yofxLS0vm4aEii.mBSxo.QjMauBMICFrJU.i4zyATadtQpBv7BGi', '000.000.000-00', TRUE),   -- 1
+    ('Letícia Almeida',       'leticia@email.com',   '$2a$12$85l8id2N60eozS3H2lIwqehRaxxJLVQEcyBXoZ8s61QjDafSKJEwW', '111.111.111-11', FALSE),  -- 2
+    ('Rafael Costa',          'rafael@email.com',    '$2a$12$y0pKgO2QCZwf6BIpdedqqOzOTKMRt0Hsqnble55xAKhjaUdegV6Qi', '222.222.222-22', FALSE),  -- 3
+    ('Camila Rocha',          'camila@email.com',    '$2a$12$2UzKeDTuXwc8.YLvV/b82eIyCouKqEQTRPd1XYJreRHpT80modOT.', '333.333.333-33', FALSE);  -- 4
 
 
 INSERT INTO endereco (usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado, principal) VALUES

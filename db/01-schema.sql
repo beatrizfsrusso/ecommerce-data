@@ -10,7 +10,12 @@ CREATE TABLE usuario (
     email          VARCHAR(150) NOT NULL UNIQUE,
     senha_hash     VARCHAR(255) NOT NULL,
     cpf            VARCHAR(14)  UNIQUE,
-    administrador  BOOLEAN NOT NULL DEFAULT FALSE
+    administrador  BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Exclusao logica: apagar a conta marca ativo = FALSE em vez de dar DELETE.
+    -- avaliacao, pedido e uso_cupom apontam para usuario(id) sem ON DELETE
+    -- CASCADE, entao um DELETE de verdade quebraria a foreign key e levaria
+    -- junto o historico de pedidos.
+    ativo          BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE cupom (
