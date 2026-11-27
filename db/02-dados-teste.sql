@@ -1,10 +1,10 @@
 
-INSERT INTO categoria (nome) VALUES
-    ('Limpeza'),                    -- 1
-    ('Tratamento e Nutrição'),      -- 2
-    ('Hidratação'),                 -- 3
-    ('Tonificação'),                -- 4
-    ('Proteção');                   -- 5
+INSERT INTO categoria (nome, featured) VALUES
+    ('Limpeza',               TRUE),   -- 1
+    ('Tratamento e Nutrição', TRUE),   -- 2
+    ('Hidratação',            TRUE),   -- 3
+    ('Tonificação',           TRUE),   -- 4
+    ('Proteção',              TRUE);   -- 5
 
 
 -- Senhas em BCrypt (cost 12), geradas com o mesmo jbcrypt que a API usa.
@@ -46,6 +46,55 @@ INSERT INTO produto (categoria_id, nome, descricao, preco, quantidade_estoque, a
     (5, 'Protetor Solar Corporal FPS 30',       'Protetor corporal resistente à água, de rápida absorção.',                               84.90,  60, TRUE),   -- 14
     (2, 'Máscara de Argila Verde',              'Máscara detox com argila verde e ativos botânicos para limpeza profunda.',               54.90,  20, FALSE);  -- 15 (inativo, para teste)
 
+
+-- 1 variante por produto (volume, preco, estoque e SKU proprios). O preco/estoque espelham o
+-- produto atual; quando o back evoluir para multi-variante, basta adicionar linhas aqui.
+INSERT INTO produto_variante (produto_id, volume, preco, preco_promocional, sku, quantidade_estoque) VALUES
+    (1,  '150 ml',      69.90,  NULL, 'GEL-LIM-150', 80),
+    (2,  '150 ml',      59.90,  NULL, 'ESP-LIM-150', 65),
+    (3,  '200 ml',      79.90,  NULL, 'AGU-MIC-200', 50),
+    (4,  '50 ml',       150.00, NULL, 'BOT-REN-050', 40),
+    (5,  '30 ml',       129.90, NULL, 'SER-VIT-030', 35),
+    (6,  '30 ml',       98.90,  NULL, 'OLE-ROS-030', 25),
+    (7,  '50 ml',       89.90,  NULL, 'HID-ALO-050', 90),
+    (8,  '50 ml',       119.90, NULL, 'GEL-HIA-050', 45),
+    (9,  '200 ml',      74.90,  NULL, 'CRE-KAR-200', 70),
+    (10, '150 ml',      64.90,  NULL, 'TON-CAM-150', 55),
+    (11, '150 ml',      72.90,  NULL, 'LOC-HAM-150', 0),
+    (12, '50 ml',       99.90,  NULL, 'ESC-FPS-050', 100),
+    (13, 'Kit 2 itens', 169.90, NULL, 'DUO-VER-000', 30),
+    (14, '200 ml',      84.90,  NULL, 'PRO-COR-200', 60),
+    (15, '100 g',       54.90,  NULL, 'MAS-ARG-100', 20);
+
+-- Filtros por caracteristica (espelham o SEED_FILTER_GROUPS do front).
+INSERT INTO grupo_filtro (nome) VALUES
+    ('Área de aplicação'),          -- 1
+    ('Tipo de pele'),               -- 2
+    ('Tipo de cabelo');             -- 3
+
+INSERT INTO opcao_filtro (grupo_id, label) VALUES
+    (1, 'Corpo'),                   -- 1
+    (1, 'Rosto'),                   -- 2
+    (1, 'Cabelo'),                  -- 3
+    (2, 'Seca'),                    -- 4
+    (2, 'Oleosa'),                  -- 5
+    (2, 'Mista'),                   -- 6
+    (2, 'Normal'),                  -- 7
+    (3, 'Liso'),                    -- 8
+    (3, 'Ondulado'),                -- 9
+    (3, 'Cacheado'),                -- 10
+    (3, 'Crespo');                  -- 11
+
+-- Vinculo produto <-> opcao (o `filters` do front). Area para todos; tipo de pele conforme o produto.
+INSERT INTO produto_opcao (produto_id, opcao_id) VALUES
+    -- area: Rosto (2) e Corpo (1)
+    (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (8, 2), (10, 2), (11, 2), (12, 2), (15, 2),
+    (9, 1), (13, 1), (14, 1),
+    -- tipo de pele: Seca (4), Oleosa (5), Mista (6), Normal (7)
+    (4, 4), (6, 4), (9, 4),
+    (1, 5), (2, 5), (10, 5),
+    (3, 6), (5, 6), (11, 6), (15, 6),
+    (7, 7), (8, 7), (12, 7), (13, 7), (14, 7);
 
 INSERT INTO imagem_produto (produto_id, caminho, principal) VALUES
     (1,  '/imagens/produtos/gel-limpeza-1.jpg',        TRUE),
@@ -128,3 +177,21 @@ INSERT INTO pagamento (pedido_id, metodo, status, valor, data_pagamento) VALUES
 INSERT INTO uso_cupom (id_cupom, usuario_id, pedido_id, data_uso) VALUES
     (1, 3, 2, '2026-10-10 09:10:00'),   -- Rafael usou BEMVINDO10 no pedido 2
     (2, 2, 4, '2026-10-12 11:05:00');   -- Letícia usou VERAO15 no pedido 4
+
+-- Telefones dos usuarios de teste.
+UPDATE usuario SET telefone = '(85) 99999-0000' WHERE email = 'admin@fusikos.com';
+UPDATE usuario SET telefone = '(85) 99999-1111' WHERE email = 'leticia@email.com';
+UPDATE usuario SET telefone = '(85) 99999-2222' WHERE email = 'rafael@email.com';
+UPDATE usuario SET telefone = '(85) 99999-3333' WHERE email = 'camila@email.com';
+
+-- Codigo de rastreio dos pedidos que ja sairam.
+UPDATE pedido SET codigo_rastreio = 'BR987654321SP' WHERE id = 1;
+UPDATE pedido SET codigo_rastreio = 'BR123456789SP' WHERE id = 2;
+
+-- Timeline de rastreio de exemplo (pedido 1 entregue, pedido 2 em transito).
+INSERT INTO pedido_evento (pedido_id, etapa, titulo, local, data) VALUES
+    (1, 'done',    'Entregue',              'Fortaleza, CE', '2026-10-05 15:40:00'),
+    (1, 'done',    'Saiu para entrega',     'Fortaleza, CE', '2026-10-05 08:15:00'),
+    (1, 'done',    'Saiu da distribuidora', 'São Paulo, SP', '2026-09-30 16:02:00'),
+    (2, 'current', 'Saiu para entrega',     'Fortaleza, CE', '2026-10-10 08:02:00'),
+    (2, 'done',    'Saiu da distribuidora', 'São Paulo, SP', '2026-10-08 16:02:00');

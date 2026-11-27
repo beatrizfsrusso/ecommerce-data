@@ -1,7 +1,8 @@
 
 CREATE TABLE categoria (
     id    SERIAL PRIMARY KEY,
-    nome  VARCHAR(100) NOT NULL
+    nome  VARCHAR(100) NOT NULL,
+    featured BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE usuario (
@@ -10,6 +11,7 @@ CREATE TABLE usuario (
     email          VARCHAR(150) NOT NULL UNIQUE,
     senha_hash     VARCHAR(255) NOT NULL,
     cpf            VARCHAR(14)  UNIQUE,
+    telefone       VARCHAR(20),
     administrador  BOOLEAN NOT NULL DEFAULT FALSE,
     -- Exclusao logica: apagar a conta marca ativo = FALSE em vez de dar DELETE.
     -- avaliacao, pedido e uso_cupom apontam para usuario(id) sem ON DELETE
@@ -38,6 +40,58 @@ CREATE TABLE produto (
     ativo               BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT fk_produto_categoria
         FOREIGN KEY (categoria_id) REFERENCES categoria (id)
+);
+
+-- Variantes de produto (volume, SKU, preco promocional e estoque por volume), derivadas do
+-- modelo do front (adminSeed.js). Um produto pode ter varias; o preco/estoque passam a viver
+-- na variante. Mantemos produto.preco/quantidade_estoque como espelho da variante principal.
+CREATE TABLE produto_variante (
+    id                 SERIAL PRIMARY KEY,
+    produto_id         INTEGER NOT NULL,
+    volume             VARCHAR(50) NOT NULL,
+    preco              NUMERIC(10,2) NOT NULL CHECK (preco > 0),
+    preco_promocional  NUMERIC(10,2),
+    sku                VARCHAR(50) UNIQUE,
+    quantidade_estoque INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_estoque >= 0),
+    CONSTRAINT fk_produto_variante_produto
+        FOREIGN KEY (produto_id) REFERENCES produto (id) ON DELETE CASCADE
+);
+
+-- Filtros por caracteristica (area de aplicacao, tipo de pele, tipo de cabelo...): espelham o
+-- SEED_FILTER_GROUPS do front. Um produto pode ter varias opcoes do mesmo grupo.
+CREATE TABLE grupo_filtro (
+    id    SERIAL PRIMARY KEY,
+    nome  VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE opcao_filtro (
+    id        SERIAL PRIMARY KEY,
+    grupo_id  INTEGER NOT NULL,
+    label     VARCHAR(100) NOT NULL,
+    CONSTRAINT fk_opcao_filtro_grupo
+        FOREIGN KEY (grupo_id) REFERENCES grupo_filtro (id) ON DELETE CASCADE,
+    CONSTRAINT uq_opcao_filtro_grupo_label UNIQUE (grupo_id, label)
+);
+
+CREATE TABLE produto_opcao (
+    produto_id  INTEGER NOT NULL,
+    opcao_id    INTEGER NOT NULL,
+    PRIMARY KEY (produto_id, opcao_id),
+    CONSTRAINT fk_produto_opcao_produto
+        FOREIGN KEY (produto_id) REFERENCES produto (id) ON DELETE CASCADE,
+    CONSTRAINT fk_produto_opcao_opcao
+        FOREIGN KEY (opcao_id) REFERENCES opcao_filtro (id) ON DELETE CASCADE
+);
+
+-- Favoritos do usuario (hoje o front guarda em memoria; aqui vira tabela propria).
+CREATE TABLE favorito (
+    usuario_id  INTEGER NOT NULL,
+    produto_id  INTEGER NOT NULL,
+    PRIMARY KEY (usuario_id, produto_id),
+    CONSTRAINT fk_favorito_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE,
+    CONSTRAINT fk_favorito_produto
+        FOREIGN KEY (produto_id) REFERENCES produto (id) ON DELETE CASCADE
 );
 
 CREATE TABLE imagem_produto (
@@ -105,14 +159,27 @@ CREATE TABLE pedido (
     usuario_id   INTEGER NOT NULL,
     endereco_id  INTEGER NOT NULL,
     data_hora    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    status       VARCHAR(30) NOT NULL,
-    valor_frete  NUMERIC(10,2) NOT NULL DEFAULT 0,
+    status           VARCHAR(30) NOT NULL,
+    codigo_rastreio  VARCHAR(50),
+    valor_frete      NUMERIC(10,2) NOT NULL DEFAULT 0,
     desconto     NUMERIC(10,2) NOT NULL DEFAULT 0,
     valor_total  NUMERIC(10,2) NOT NULL,
     CONSTRAINT fk_pedido_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuario (id),
     CONSTRAINT fk_pedido_endereco
         FOREIGN KEY (endereco_id) REFERENCES endereco (id)
+);
+
+-- Timeline de rastreio (a tela "Meus pedidos" do front monta os passos a partir daqui).
+CREATE TABLE pedido_evento (
+    id         SERIAL PRIMARY KEY,
+    pedido_id  INTEGER NOT NULL,
+    etapa      VARCHAR(20) NOT NULL,       -- 'done' | 'current' | 'pending'
+    titulo     VARCHAR(100) NOT NULL,      -- 'Entregue', 'Saiu para entrega', ...
+    local      VARCHAR(255),
+    data       TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_pedido_evento_pedido
+        FOREIGN KEY (pedido_id) REFERENCES pedido (id) ON DELETE CASCADE
 );
 
 CREATE TABLE produto_pedido (
@@ -162,6 +229,10 @@ CREATE INDEX idx_pedido_usuario      ON pedido (usuario_id);
 CREATE INDEX idx_pedido_endereco     ON pedido (endereco_id);
 CREATE INDEX idx_produto_pedido_prod ON produto_pedido (produto_id);
 CREATE INDEX idx_uso_cupom_usuario   ON uso_cupom (usuario_id);
+CREATE INDEX idx_produto_variante    ON produto_variante (produto_id);
+CREATE INDEX idx_produto_opcao_opcao ON produto_opcao (opcao_id);
+CREATE INDEX idx_pedido_evento_ped   ON pedido_evento (pedido_id);
+CREATE INDEX idx_favorito_produto    ON favorito (produto_id);
 
 
 
