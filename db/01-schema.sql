@@ -37,6 +37,10 @@ CREATE TABLE produto (
     descricao           TEXT NOT NULL,
     preco               NUMERIC(10,2) NOT NULL CHECK (preco >= 0),
     quantidade_estoque  INTEGER NOT NULL DEFAULT 0 CHECK (quantidade_estoque >= 0),
+    -- Blocos de informacao da pagina do produto (modoUso/ingredientes/sustentabilidade no front).
+    modo_uso            TEXT,
+    ingredientes        TEXT,
+    sustentabilidade    TEXT,
     ativo               BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT fk_produto_categoria
         FOREIGN KEY (categoria_id) REFERENCES categoria (id)
@@ -134,22 +138,50 @@ CREATE TABLE endereco (
         FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
 );
 
-CREATE TABLE carrinho (
-    id          SERIAL PRIMARY KEY,
-    usuario_id  INTEGER NOT NULL UNIQUE,
-    CONSTRAINT fk_carrinho_usuario
+-- Cartoes salvos para o checkout. So o suficiente para exibir/identificar o cartao: o
+-- numero completo e o codigo de seguranca nunca chegam ao banco, so os ultimos digitos.
+CREATE TABLE cartao (
+    id               SERIAL PRIMARY KEY,
+    usuario_id       INTEGER NOT NULL,
+    bandeira         VARCHAR(30) NOT NULL,
+    ultimos_digitos  VARCHAR(4)  NOT NULL,
+    titular          VARCHAR(150) NOT NULL,
+    validade         VARCHAR(10) NOT NULL,
+    CONSTRAINT fk_cartao_usuario
         FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE
 );
 
+-- Configuracao chave/valor da loja, lida pelo front em bloco (GET /api/configuracao) e
+-- usada em textos institucionais, frete gratis, parcelamento, sugestoes de busca etc.
+CREATE TABLE configuracao (
+    chave  VARCHAR(60) PRIMARY KEY,
+    valor  TEXT NOT NULL
+);
+
+CREATE TABLE carrinho (
+    id          SERIAL PRIMARY KEY,
+    usuario_id  INTEGER NOT NULL UNIQUE,
+    -- Cupom escolhido na sacola, antes do checkout (PUT /api/carrinho/cupom).
+    cupom_id    INTEGER,
+    CONSTRAINT fk_carrinho_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE,
+    CONSTRAINT fk_carrinho_cupom
+        FOREIGN KEY (cupom_id) REFERENCES cupom (id)
+);
+
+-- O item da sacola e uma VARIANTE (volume), nao o produto: o front manda varianteId em
+-- todas as chamadas de carrinho. produto_id sai por join com produto_variante.
 CREATE TABLE produto_carrinho (
     carrinho_id  INTEGER NOT NULL,
-    produto_id   INTEGER NOT NULL,
+    variante_id  INTEGER NOT NULL,
     quantidade   INTEGER NOT NULL CHECK (quantidade > 0),
-    PRIMARY KEY (carrinho_id, produto_id),
+    -- Checkbox da sacola: so os itens marcados entram no checkout.
+    selecionado  BOOLEAN NOT NULL DEFAULT TRUE,
+    PRIMARY KEY (carrinho_id, variante_id),
     CONSTRAINT fk_produto_carrinho_carrinho
         FOREIGN KEY (carrinho_id) REFERENCES carrinho (id) ON DELETE CASCADE,
-    CONSTRAINT fk_produto_carrinho_produto
-        FOREIGN KEY (produto_id) REFERENCES produto (id)
+    CONSTRAINT fk_produto_carrinho_variante
+        FOREIGN KEY (variante_id) REFERENCES produto_variante (id)
 );
 
 
@@ -182,24 +214,32 @@ CREATE TABLE pedido_evento (
         FOREIGN KEY (pedido_id) REFERENCES pedido (id) ON DELETE CASCADE
 );
 
+-- Tambem por variante: guarda o volume/sku do que foi comprado (snapshot: o preco da
+-- variante pode mudar depois, o do pedido nao).
 CREATE TABLE produto_pedido (
     pedido_id       INTEGER NOT NULL,
-    produto_id      INTEGER NOT NULL,
+    variante_id     INTEGER NOT NULL,
     quantidade      INTEGER NOT NULL CHECK (quantidade > 0),
     preco_unitario  NUMERIC(10,2) NOT NULL,
-    PRIMARY KEY (pedido_id, produto_id),
+    volume          VARCHAR(50),
+    sku             VARCHAR(50),
+    PRIMARY KEY (pedido_id, variante_id),
     CONSTRAINT fk_produto_pedido_pedido
         FOREIGN KEY (pedido_id) REFERENCES pedido (id) ON DELETE CASCADE,
-    CONSTRAINT fk_produto_pedido_produto
-        FOREIGN KEY (produto_id) REFERENCES produto (id)
+    CONSTRAINT fk_produto_pedido_variante
+        FOREIGN KEY (variante_id) REFERENCES produto_variante (id)
 );
 
 CREATE TABLE pagamento (
     id              SERIAL PRIMARY KEY,
-    pedido_id       INTEGER NOT NULL UNIQUE,      
+    pedido_id       INTEGER NOT NULL UNIQUE,
     metodo          VARCHAR(30) NOT NULL,
     status          VARCHAR(30) NOT NULL,
     valor           NUMERIC(10,2) NOT NULL,
+    parcelas        INTEGER NOT NULL DEFAULT 1 CHECK (parcelas >= 1),
+    -- PIX: codigo copia-e-cola e vencimento (POST /api/pedidos/{id}/pix renova os dois).
+    pix_codigo      VARCHAR(255),
+    pix_expira_em   TIMESTAMP,
     data_pagamento  TIMESTAMP NOT NULL,
     CONSTRAINT fk_pagamento_pedido
         FOREIGN KEY (pedido_id) REFERENCES pedido (id)
@@ -227,7 +267,9 @@ CREATE INDEX idx_avaliacao_produto   ON avaliacao (produto_id);
 CREATE INDEX idx_endereco_usuario    ON endereco (usuario_id);
 CREATE INDEX idx_pedido_usuario      ON pedido (usuario_id);
 CREATE INDEX idx_pedido_endereco     ON pedido (endereco_id);
-CREATE INDEX idx_produto_pedido_prod ON produto_pedido (produto_id);
+CREATE INDEX idx_produto_pedido_var  ON produto_pedido (variante_id);
+CREATE INDEX idx_produto_carrinho_var ON produto_carrinho (variante_id);
+CREATE INDEX idx_cartao_usuario      ON cartao (usuario_id);
 CREATE INDEX idx_uso_cupom_usuario   ON uso_cupom (usuario_id);
 CREATE INDEX idx_produto_variante    ON produto_variante (produto_id);
 CREATE INDEX idx_produto_opcao_opcao ON produto_opcao (opcao_id);

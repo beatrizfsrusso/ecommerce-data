@@ -24,27 +24,87 @@ INSERT INTO endereco (usuario_id, cep, logradouro, numero, complemento, bairro, 
     (4, '60180-000', 'Avenida dos Jangadeiros',  '888',  'Casa',     'Mucuripe', 'Fortaleza', 'CE', TRUE);   -- 4
 
 
-INSERT INTO produto (categoria_id, nome, descricao, preco, quantidade_estoque, ativo) VALUES
+INSERT INTO produto (categoria_id, nome, descricao, preco, quantidade_estoque, modo_uso, ingredientes, sustentabilidade, ativo) VALUES
     -- Limpeza (1)
-    (1, 'Gel de Limpeza Facial Botânico',       'Gel de limpeza suave com extrato de chá verde, remove impurezas sem ressecar.',          69.90,  80, TRUE),   -- 1
-    (1, 'Espuma de Limpeza Suave',              'Espuma cremosa para peles sensíveis, com ativos calmantes de camomila.',                 59.90,  65, TRUE),   -- 2
-    (1, 'Água Micelar Calmante',                'Remove maquiagem e impurezas em um só passo, sem necessidade de enxágue.',               79.90,  50, TRUE),   -- 3
+    (1, 'Gel de Limpeza Facial Botânico',       'Gel de limpeza suave com extrato de chá verde, remove impurezas sem ressecar.',
+     '69.90'::numeric,  80,
+     'Aplique de manhã e à noite em pele úmida, massageando em movimentos circulares. Enxágue com água morna.',
+     'Aqua, Cocamidopropyl Betaine, Camellia Sinensis Leaf Extract, Glycerin, Sodium Chloride.',
+     'Fórmula vegana, sem sulfatos e com extrato de chá verde de cultivo orgânico.', TRUE),   -- 1
+    (1, 'Espuma de Limpeza Suave',              'Espuma cremosa para peles sensíveis, com ativos calmantes de camomila.',
+     '59.90'::numeric,  65,
+     'Pressione o pump sobre a mão úmida, espalhe no rosto e enxágue.',
+     'Aqua, Chamomilla Recutita Extract, Glycerin, Panthenol, Decyl Glucoside.',
+     'Embalagem reciclável e fórmula sem álcool.', TRUE),   -- 2
+    (1, 'Água Micelar Calmante',                'Remove maquiagem e impurezas em um só passo, sem necessidade de enxágue.',
+     '79.90'::numeric,  50,
+     'Umedeça um algodão e deslize sobre o rosto até remover todas as impurezas.',
+     'Aqua, Poloxamer 184, Cucumis Sativus Extract, Glycerin, Panthenol.',
+     'Micelas de origem vegetal; frasco produzido com PET reciclado.', TRUE),   -- 3
     -- Tratamento e Nutrição (2)
-    (2, 'Botanica Renewal',                     'Creme noturno regenerador para renovação celular e firmeza.',                           150.00,  40, TRUE),   -- 4
-    (2, 'Sérum Vitamina C Radiante',            'Sérum antioxidante que uniformiza o tom e devolve o brilho natural da pele.',           129.90,  35, TRUE),   -- 5
-    (2, 'Óleo Nutritivo de Rosa Mosqueta',      'Óleo facial rico em ativos botânicos para nutrição profunda e regeneração.',             98.90,  25, TRUE),   -- 6
+    (2, 'Botanica Renewal',                     'Creme noturno regenerador para renovação celular e firmeza.',
+     '150.00'::numeric,  40,
+     'À noite, aplique sobre o rosto e pescoço como última etapa da rotina.',
+     'Aqua, Retinyl Palmitate, Niacinamide, Butyrospermum Parkii Butter, Tocopherol.',
+     'Ativos de origem botânica e sem testes em animais.', TRUE),   -- 4
+    (2, 'Sérum Vitamina C Radiante',            'Sérum antioxidante que uniformiza o tom e devolve o brilho natural da pele.',
+     '129.90'::numeric,  35,
+     'Pela manhã, aplique 3 a 4 gotas antes do hidratante e do protetor solar.',
+     'Aqua, Ascorbyl Glucoside, Sodium Hyaluronate, Glycerin, Ferulic Acid.',
+     'Vitamina C estabilizada, vegana e livre de parabenos.', TRUE),   -- 5
+    (2, 'Óleo Nutritivo de Rosa Mosqueta',      'Óleo facial rico em ativos botânicos para nutrição profunda e regeneração.',
+     '98.90'::numeric,  25,
+     'Aqueça 2 a 3 gotas entre as mãos e pressione sobre o rosto limpo.',
+     'Rosa Canina Fruit Oil, Squalane, Tocopherol, Helianthus Annuus Seed Oil.',
+     'Óleo prensado a frio, sem solventes, em vidro reutilizável.', TRUE),   -- 6
     -- Hidratação (3)
-    (3, 'Hidratante Facial Aloe e Pepino',      'Hidratação leve com efeito refrescante, ideal para o uso diário.',                       89.90,  90, TRUE),   -- 7
-    (3, 'Gel Hidratante Ácido Hialurônico',     'Gel-creme com ácido hialurônico para hidratação intensa e pele preenchida.',            119.90,  45, TRUE),   -- 8
-    (3, 'Creme Hidratante Corporal Karité',     'Creme corporal com manteiga de karité para maciez e nutrição prolongada.',               74.90,  70, TRUE),   -- 9
+    (3, 'Hidratante Facial Aloe e Pepino',      'Hidratação leve com efeito refrescante, ideal para o uso diário.',
+     '89.90'::numeric,  90,
+     'Aplique manhã e noite sobre o rosto limpo, evitando a área dos olhos.',
+     'Aqua, Aloe Barbadensis Leaf Juice, Cucumis Sativus Extract, Glycerin, Allantoin.',
+     'Aloe vera de cultivo orgânico e embalagem de fonte renovável.', TRUE),   -- 7
+    (3, 'Gel Hidratante Ácido Hialurônico',     'Gel-creme com ácido hialurônico para hidratação intensa e pele preenchida.',
+     '119.90'::numeric,  45,
+     'Aplique sobre a pele ainda levemente úmida para selar a hidratação.',
+     'Aqua, Sodium Hyaluronate, Panthenol, Glycerin, Trehalose.',
+     'Hialurônico de fermentação biológica, sem origem animal.', TRUE),   -- 8
+    (3, 'Creme Hidratante Corporal Karité',     'Creme corporal com manteiga de karité para maciez e nutrição prolongada.',
+     '74.90'::numeric,  70,
+     'Massageie o corpo inteiro após o banho, com a pele ainda úmida.',
+     'Aqua, Butyrospermum Parkii Butter, Glycerin, Cetearyl Alcohol, Tocopherol.',
+     'Manteiga de karité de comércio justo; tubo feito com plástico reciclado.', TRUE),   -- 9
     -- Tonificação (4)
-    (4, 'Tônico Facial de Camomila',            'Tônico calmante que equilibra o pH e prepara a pele para os próximos passos.',           64.90,  55, TRUE),   -- 10
-    (4, 'Loção Tonificante de Hamamélis',       'Loção adstringente suave que ajuda a refinar os poros.',                                 72.90,   0, TRUE),   -- 11 (sem estoque, para teste)
+    (4, 'Tônico Facial de Camomila',            'Tônico calmante que equilibra o pH e prepara a pele para os próximos passos.',
+     '64.90'::numeric,  55,
+     'Após a limpeza, aplique com algodão sobre o rosto, sem enxaguar.',
+     'Aqua, Chamomilla Recutita Extract, Glycerin, Panthenol, Allantoin.',
+     'Sem álcool e com extrato de camomila orgânica.', TRUE),   -- 10
+    (4, 'Loção Tonificante de Hamamélis',       'Loção adstringente suave que ajuda a refinar os poros.',
+     '72.90'::numeric,   0,
+     'Aplique com algodão após a limpeza, evitando a área dos olhos.',
+     'Aqua, Hamamelis Virginiana Water, Glycerin, Zinc PCA, Panthenol.',
+     'Destilado de hamamélis sem álcool; frasco reciclável.', TRUE),   -- 11 (sem estoque, para teste)
     -- Proteção (5)
-    (5, 'Escudo FPS 50 Diário',                 'Protetor solar facial de toque seco, ligeiro e com alta proteção UVA/UVB.',              99.90, 100, TRUE),   -- 12
-    (5, 'Duo Verão: Escudo FPS Diário + Hidratante', 'Kit com protetor solar e hidratante pós-sol. Ligeiro, apaziguante e feito para o verão.', 169.90, 30, TRUE), -- 13 (kit)
-    (5, 'Protetor Solar Corporal FPS 30',       'Protetor corporal resistente à água, de rápida absorção.',                               84.90,  60, TRUE),   -- 14
-    (2, 'Máscara de Argila Verde',              'Máscara detox com argila verde e ativos botânicos para limpeza profunda.',               54.90,  20, FALSE);  -- 15 (inativo, para teste)
+    (5, 'Escudo FPS 50 Diário',                 'Protetor solar facial de toque seco, ligeiro e com alta proteção UVA/UVB.',
+     '99.90'::numeric, 100,
+     'Aplique pela manhã como última etapa e reaplique a cada 2 horas de exposição.',
+     'Aqua, Ethylhexyl Methoxycinnamate, Zinc Oxide, Niacinamide, Tocopherol.',
+     'Filtros de amplo espectro; fórmula sem oxibenzona, segura para recifes.', TRUE),   -- 12
+    (5, 'Duo Verão: Escudo FPS Diário + Hidratante', 'Kit com protetor solar e hidratante pós-sol. Ligeiro, apaziguante e feito para o verão.',
+     '169.90'::numeric, 30,
+     'Use o protetor pela manhã e o hidratante pós-sol à noite.',
+     'Escudo FPS 50 Diário; Hidratante Facial Aloe e Pepino.',
+     'Kit com embalagem única, reduzindo o uso de plástico em relação aos itens separados.', TRUE), -- 13 (kit)
+    (5, 'Protetor Solar Corporal FPS 30',       'Protetor corporal resistente à água, de rápida absorção.',
+     '84.90'::numeric,  60,
+     'Aplique generosamente 15 minutos antes da exposição e reaplique após nadar.',
+     'Aqua, Ethylhexyl Salicylate, Zinc Oxide, Glycerin, Tocopherol.',
+     'Fórmula reef-safe, sem filtros que agridem a vida marinha.', TRUE),   -- 14
+    (2, 'Máscara de Argila Verde',              'Máscara detox com argila verde e ativos botânicos para limpeza profunda.',
+     '54.90'::numeric,  20,
+     'Aplique uma camada fina, deixe 10 minutos e enxágue com água morna. Use 1 a 2 vezes por semana.',
+     'Aqua, Kaolin, Montmorillonite, Aloe Barbadensis Leaf Juice, Tocopherol.',
+     'Argila mineral natural e embalagem de alumínio reciclável.', FALSE);  -- 15 (inativo, para teste)
 
 
 -- 1 variante por produto (volume, preco, estoque e SKU proprios). O preco/estoque espelham o
@@ -141,10 +201,10 @@ INSERT INTO carrinho (usuario_id) VALUES
     (2),   -- 1: Letícia
     (3);   -- 2: Rafael
 
-INSERT INTO produto_carrinho (carrinho_id, produto_id, quantidade) VALUES
-    (1, 5,  1),
-    (1, 12, 1),
-    (2, 10, 2);
+INSERT INTO produto_carrinho (carrinho_id, variante_id, quantidade, selecionado) VALUES
+    (1, 5,  1, TRUE),
+    (1, 12, 1, TRUE),
+    (2, 10, 2, TRUE);
 
 INSERT INTO pedido (usuario_id, endereco_id, data_hora, status, valor_frete, desconto, valor_total) VALUES
     -- 1: Letícia | 150,00 + 99,90                         = 249,90
@@ -158,21 +218,24 @@ INSERT INTO pedido (usuario_id, endereco_id, data_hora, status, valor_frete, des
     -- 5: Rafael  | 84,90                                  = 84,90
     (3, 3, '2026-10-13 20:00:00', 'CANCELADO',             0.00,  0.00,  84.90);
 
-INSERT INTO produto_pedido (pedido_id, produto_id, quantidade, preco_unitario) VALUES
-    (1, 4,  1, 150.00),
-    (1, 12, 1,  99.90),
-    (2, 13, 1, 169.90),
-    (2, 1,  1,  69.90),
-    (3, 10, 1,  64.90),
-    (4, 7,  1,  89.90),
-    (4, 8,  1, 119.90),
-    (5, 14, 1,  84.90);
+INSERT INTO produto_pedido (pedido_id, variante_id, quantidade, preco_unitario, volume, sku) VALUES
+    (1, 4,  1, 150.00, '50 ml',       'BOT-REN-050'),
+    (1, 12, 1,  99.90, '50 ml',       'ESC-FPS-050'),
+    (2, 13, 1, 169.90, 'Kit 2 itens', 'DUO-VER-000'),
+    (2, 1,  1,  69.90, '150 ml',      'GEL-LIM-150'),
+    (3, 10, 1,  64.90, '150 ml',      'TON-CAM-150'),
+    (4, 7,  1,  89.90, '50 ml',       'HID-ALO-050'),
+    (4, 8,  1, 119.90, '50 ml',       'GEL-HIA-050'),
+    (5, 14, 1,  84.90, '200 ml',      'PRO-COR-200');
 
-INSERT INTO pagamento (pedido_id, metodo, status, valor, data_pagamento) VALUES
-    (1, 'PIX',             'APROVADO', 249.90, '2026-10-05 14:22:00'),
-    (2, 'CARTAO_CREDITO',  'APROVADO', 215.82, '2026-10-10 09:12:00'),
-    (4, 'CARTAO_CREDITO',  'APROVADO', 178.33, '2026-10-12 11:07:00'),
-    (5, 'CARTAO_CREDITO',  'RECUSADO',  84.90, '2026-10-13 20:02:00');
+-- Pagamento: no credito, `parcelas` vem do checkout; no PIX, o codigo copia-e-cola e o
+-- vencimento (o que a tela de PIX usa para contar o tempo restante).
+INSERT INTO pagamento (pedido_id, metodo, status, valor, parcelas, pix_codigo, pix_expira_em, data_pagamento) VALUES
+    (1, 'PIX',            'APROVADO', 249.90, 1, '00020126580014BR.GOV.BCB.PIX0136a1b2c3d4-e5f6-7890-abcd-ef12345678905204000053039865405249.905802BR5913FYSIKOS LTDA6009FORTALEZA62070503***6304ABCD', '2026-10-05 14:52:00', '2026-10-05 14:22:00'),
+    (2, 'CARTAO_CREDITO', 'APROVADO', 215.82, 3, NULL, NULL, '2026-10-10 09:12:00'),
+    (4, 'CARTAO_CREDITO', 'APROVADO', 178.33, 1, NULL, NULL, '2026-10-12 11:07:00'),
+    (5, 'CARTAO_CREDITO', 'RECUSADO',  84.90, 2, NULL, NULL, '2026-10-13 20:02:00');
+
 
 INSERT INTO uso_cupom (id_cupom, usuario_id, pedido_id, data_uso) VALUES
     (1, 3, 2, '2026-10-10 09:10:00'),   -- Rafael usou BEMVINDO10 no pedido 2
@@ -195,3 +258,31 @@ INSERT INTO pedido_evento (pedido_id, etapa, titulo, local, data) VALUES
     (1, 'done',    'Saiu da distribuidora', 'São Paulo, SP', '2026-09-30 16:02:00'),
     (2, 'current', 'Saiu para entrega',     'Fortaleza, CE', '2026-10-10 08:02:00'),
     (2, 'done',    'Saiu da distribuidora', 'São Paulo, SP', '2026-10-08 16:02:00');
+
+
+-- Cartoes salvos (bandeira + ultimos digitos apenas; numero completo e CVV nunca saem do formulario).
+INSERT INTO cartao (usuario_id, bandeira, ultimos_digitos, titular, validade) VALUES
+    (2, 'Visa',       '4291', 'LETICIA ALMEIDA', '08/2029'),
+    (2, 'Mastercard', '7734', 'LETICIA ALMEIDA', '03/2028'),
+    (3, 'Visa',       '1052', 'RAFAEL COSTA',    '11/2027'),
+    (4, 'Elo',        '8806', 'CAMILA ROCHA',    '05/2030');
+
+
+-- Configuracao da loja (chave/valor), consumida pelo front em bloco: contatos do rodape, faixa
+-- de beneficios, prazos de entrega, parcelamento, validade do PIX e textos institucionais.
+-- Os dois ultimos campos de texto sao listas com pipe (o configList do front quebra por '|').
+INSERT INTO configuracao (chave, valor) VALUES
+    ('frete_gratis_acima',   '80'),
+    ('devolucao_texto',      'Você tem até 30 dias para devolver produtos sem uso, com a embalagem original.'),
+    ('pagamento_texto',      'Parcele em até 6x sem juros ou pague via PIX com desconto.'),
+    ('loja_whatsapp',        '5585999990000'),
+    ('loja_email',           'contato@fusikos.com'),
+    ('loja_telefone',        '(85) 99999-0000'),
+    ('loja_endereco',        'Avenida Beira Mar, 1200 - Meireles, Fortaleza - CE'),
+    ('volumes',              '30 ml|50 ml|100 ml|150 ml|200 ml|Kit 2 itens'),
+    ('entrega_dias',         '5'),
+    ('parcelas_maximas',     '6'),
+    ('parcelas_vitrine',     '6'),
+    ('pix_validade_minutos', '30'),
+    ('busca_sugestoes',      'Sérum Vitamina C Radiante|Botanica Renewal|Escudo FPS 50 Diário|Máscara de Argila Verde|Hidratante Facial Aloe e Pepino'),
+    ('termos_troca',         'Você pode solicitar a troca ou devolução em até 30 dias corridos após o recebimento do pedido.|O produto deve estar sem uso, na embalagem original e acompanhado do comprovante de compra.|O reembolso é feito na mesma forma de pagamento em até 10 dias úteis após a conferência.');
