@@ -10,11 +10,14 @@ INSERT INTO categoria (nome, featured) VALUES
 -- Senhas em BCrypt (cost 12), geradas com o mesmo jbcrypt que a API usa.
 --   admin@fusikos.com  -> admin123
 --   os outros tres     -> senha123
+-- CPF guardado so com digitos (a API normaliza o que vem do formulario, que manda
+-- com a mascara): e o que faz a coluna UNIQUE recusar o mesmo CPF digitado das
+-- duas formas. Os valores abaixo seguem esse formato.
 INSERT INTO usuario (nome, email, senha_hash, cpf, administrador) VALUES
-    ('Administrador Fusikos', 'admin@fusikos.com',   '$2a$12$.yofxLS0vm4aEii.mBSxo.QjMauBMICFrJU.i4zyATadtQpBv7BGi', '000.000.000-00', TRUE),   -- 1
-    ('Letícia Almeida',       'leticia@email.com',   '$2a$12$85l8id2N60eozS3H2lIwqehRaxxJLVQEcyBXoZ8s61QjDafSKJEwW', '111.111.111-11', FALSE),  -- 2
-    ('Rafael Costa',          'rafael@email.com',    '$2a$12$y0pKgO2QCZwf6BIpdedqqOzOTKMRt0Hsqnble55xAKhjaUdegV6Qi', '222.222.222-22', FALSE),  -- 3
-    ('Camila Rocha',          'camila@email.com',    '$2a$12$2UzKeDTuXwc8.YLvV/b82eIyCouKqEQTRPd1XYJreRHpT80modOT.', '333.333.333-33', FALSE);  -- 4
+    ('Administrador Fusikos', 'admin@fusikos.com',   '$2a$12$.yofxLS0vm4aEii.mBSxo.QjMauBMICFrJU.i4zyATadtQpBv7BGi', '00000000000', TRUE),   -- 1
+    ('Letícia Almeida',       'leticia@email.com',   '$2a$12$85l8id2N60eozS3H2lIwqehRaxxJLVQEcyBXoZ8s61QjDafSKJEwW', '11111111111', FALSE),  -- 2
+    ('Rafael Costa',          'rafael@email.com',    '$2a$12$y0pKgO2QCZwf6BIpdedqqOzOTKMRt0Hsqnble55xAKhjaUdegV6Qi', '22222222222', FALSE),  -- 3
+    ('Camila Rocha',          'camila@email.com',    '$2a$12$2UzKeDTuXwc8.YLvV/b82eIyCouKqEQTRPd1XYJreRHpT80modOT.', '33333333333', FALSE);  -- 4
 
 
 INSERT INTO endereco (usuario_id, cep, logradouro, numero, complemento, bairro, cidade, estado, principal) VALUES
